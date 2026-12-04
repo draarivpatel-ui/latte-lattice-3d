@@ -24,6 +24,19 @@ const lab = fs.readFileSync(path.join(here, 'lab.js'), 'utf8');
 const crystal = fs.readFileSync(path.join(here, 'crystal.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8'));
 
+function withoutApprovedSocialUrls(source) {
+  const baseUrl = 'https://aariv.xyz/latte-lattice-3d/';
+  const imageUrl = `${baseUrl}docs/og-preview.png`;
+  return source.replace(/<meta\b[^>]*>/g, (tag) => {
+    let cleaned = tag;
+    if (tag.includes('property="og:url"')) cleaned = cleaned.split(`content="${baseUrl}"`).join('content=""');
+    if (tag.includes('property="og:image"') || tag.includes('name="twitter:image"')) {
+      cleaned = cleaned.split(`content="${imageUrl}"`).join('content=""');
+    }
+    return cleaned;
+  });
+}
+
 function idList() {
   return [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 }
@@ -216,7 +229,7 @@ test('UI 24: help card documents diagnostics and the new shortcuts', () => {
 });
 
 test('UI 25: no network or external asset references in the page', () => {
-  assert.equal(/https?:\/\//.test(html), false);
+  assert.equal(/https?:\/\//.test(withoutApprovedSocialUrls(html)), false);
   assert.equal(/<script[^>]+src="https/.test(html), false);
 });
 
